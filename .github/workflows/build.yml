@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -14,6 +16,10 @@ jobs:
             if [ -f "$z" ]; then unzip -o "$z"; fi
           done
           ls -la
+      - name: Use fixed signing key
+        run: |
+          mkdir -p ~/.android
+          cp debug.keystore ~/.android/debug.keystore
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -29,7 +35,9 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
-      - uses: actions/upload-artifact@v4
+          cp app/build/outputs/apk/debug/app-debug.apk ../recipe-app.apk
+      - uses: softprops/action-gh-release@v2
         with:
-          name: recipe-app-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          tag_name: build-${{ github.run_number }}
+          name: 우리집 레시피 ${{ github.run_number }}
+          files: recipe-app.apk
