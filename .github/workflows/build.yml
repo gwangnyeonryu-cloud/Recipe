@@ -11,11 +11,9 @@ jobs:
       - name: Unzip uploaded zip
         run: |
           for z in *.zip; do
-           if [ -f "$z" ]; then unzip -o "$z"; fi
+            if [ -f "$z" ]; then unzip -o "$z"; fi
           done
           ls -la
-          if [ ! -f www/index.html ]; then echo "zip을 아직 안 올렸어요"; exit 1; fi
-          done
       - uses: actions/setup-node@v4
         with:
           node-version: 20
